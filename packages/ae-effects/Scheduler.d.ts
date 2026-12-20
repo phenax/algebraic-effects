@@ -3,7 +3,7 @@ declare global {
         requestIdleCallback(...args: any[]): any;
     }
 }
-declare const Scheduler: Record<"waitForNextFrame" | "waitForIdle" | "waitFor", import("@algebraic-effects/core/types").Operation<any[], any>> & {
+declare const Scheduler: Record<"waitForNextFrame" | "waitForIdle" | "waitFor" | "every" | "debounce" | "throttle", import("@algebraic-effects/core/types").Operation<any[], any>> & {
     name: string;
     operations: Record<string, import("@algebraic-effects/core/types").OperationSignature>;
     handler: (handlers: Record<string, import("@algebraic-effects/core/types").OperationBehavior<any[]>>) => import("@algebraic-effects/core/types").HandlerInstance<any[]>;
@@ -12,6 +12,9 @@ declare const Scheduler: Record<"waitForNextFrame" | "waitForIdle" | "waitFor", 
     waitForNextFrame: unknown;
     waitForIdle: unknown;
     waitFor: unknown;
+    every: unknown;
+    debounce: unknown;
+    throttle: unknown;
 };
 export declare const scheduler: import("@algebraic-effects/core/types").HandlerInstance<any[]>;
 export default Scheduler;

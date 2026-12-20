@@ -171,6 +171,42 @@ looper.runMulti(program).fork(
 ```
 
 
+### Scheduler effect
+
+The Scheduler effect (`@algebraic-effects/effects/Scheduler`) provides `waitForNextFrame`, `waitForIdle`, `waitFor`, and the following repeating operations:
+
+```js
+import Scheduler, { scheduler } from '@algebraic-effects/effects/Scheduler';
+
+// setInterval equivalent using multiple continuations: resumes once per
+// tick with the tick number, `times` times in total when given
+function *onEverySecond() {
+  const tick = yield Scheduler.every(1000, 10);
+  console.log('tick', tick);
+}
+
+scheduler.runMulti(onEverySecond).fork(identity, ticks => console.log(ticks));
+```
+
+`every` also works in a plain run (it resumes once, with the first tick), so you can loop it inside a program started with the `background` operation. `debounce` and `throttle` take an event program plus a delay and resume the continuation with the values the event program returns: `debounce` emits only the latest value after a quiet period of `delay` ms, while `throttle` emits the first value immediately and then at most one value (the latest) per `delay` ms window.
+
+```js
+function *nextKeystroke() {
+  return yield InputEffect.keystroke();
+}
+
+function *onSearchInput() {
+  const query = yield Scheduler.debounce(nextKeystroke, 300);
+  console.log('search for', query);
+}
+
+scheduler
+  .with(InputEffect.handler({ /* ... */ }))
+  .runMulti(onSearchInput)
+  .fork(identity, results => console.log(results));
+```
+
+
 ## Contributing
 
 * [Code of Conduct](./CODE_OF_CONDUCT.md)

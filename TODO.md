@@ -65,9 +65,9 @@
     - [x] requestAnimationFrame
     - [x] requestIdleCallback
     - [x] setTimeout
-    - [ ] setInterval (multi)
-    - [ ] Debounce
-    - [ ] Throttling
+    - [x] setInterval (multi)
+    - [x] Debounce
+    - [x] Throttling
 
 **Generic effects**
   - [x] Synchronously call program
