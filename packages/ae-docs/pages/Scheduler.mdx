@@ -26,6 +26,9 @@ Scheduler = {
   waitForNextFrame: func(),
   waitForIdle: func(['?options']),
   waitFor: func(['delay']),
+  every: func(['delay', '?times'], 'number', { isMulti: true }),
+  debounce: func(['generator ...a b', 'delay', '...a'], 'b', { isMulti: true }),
+  throttle: func(['generator ...a b', 'delay', '...a'], 'b', { isMulti: true }),
 }
 ```
 
@@ -78,4 +81,59 @@ function *scrollAfterSomeTime() {
   yield call(scrollToMyDiv, '#myElement');
 };
 ```
+
+
+### Tick repeatedly with `every`
+`every` is the `setInterval` equivalent for programs. It is a multiple continuation operation: every `delay` ms it resumes the continuation with the tick number (starting at `0`), so run the program with `runMulti` to fork one continuation per tick. Pass an optional `times` to stop ticking after that many ticks. Without `times` it keeps ticking until the program is cancelled.
+
+```js
+function *onEverySecond() {
+  const tick = yield Scheduler.every(1000, 10);
+  console.log('tick', tick);
+};
+
+Scheduler.scheduler
+  .runMulti(onEverySecond)
+  .fork(handleError, ticks => console.log(ticks));
+```
+
+In a normal (non-multi) run `every` resumes only once, with the first tick, after `delay` ms. That makes it usable in a loop inside a background program as well:
+
+```js
+function *ticker() {
+  while (true) {
+    const tick = yield Scheduler.every(1000);
+    console.log('tick', tick);
+  }
+};
+
+function *main() {
+  yield background(ticker);
+};
+```
+
+
+### Debounce an event program
+`debounce` and `throttle` are multiple continuation operations that gate how often your continuation resumes. Both take an event program (a generator function that returns one value per run, for example one keystroke, one mouse move or one network response) plus a `delay` in ms, and any extra arguments to pass to the event program. The handler keeps re-running the event program in the background and resumes your continuation with the values it emits:
+
+* `debounce`: only the latest value is emitted, once the event program has produced no new value for `delay` ms. Intermediate values are discarded.
+* `throttle`: a value is emitted immediately, then at most one value (the latest one seen during the window) is emitted every `delay` ms.
+
+```js
+function *nextKeystroke() {
+  return yield InputEffect.keystroke();
+};
+
+function *onSearchInput() {
+  const query = yield Scheduler.debounce(nextKeystroke, 300);
+  console.log('search for', query);
+};
+
+Scheduler.scheduler
+  .with(InputEffect.handler({ /* ... */ }))
+  .runMulti(onSearchInput)
+  .fork(handleError, results => console.log(results));
+```
+
+Replace `Scheduler.debounce` with `Scheduler.throttle` above to emit at most one search per `delay` window instead of waiting for a quiet period.
 
